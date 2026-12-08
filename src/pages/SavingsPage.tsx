@@ -515,54 +515,93 @@ export function SavingsPage({ onNavigate }: SavingsPageProps) {
         </header>
 
         {recentMovements.length ? (
-          <div className="table-wrap">
-            <table className="data-table savings-movements-table">
-              <thead>
-                <tr>
-                  <th>Data</th>
-                  <th>Meta</th>
-                  <th>Tipo</th>
-                  <th>Observação</th>
-                  <th className="align-right">Valor</th>
-                  <th className="align-right">Saldo da meta</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentMovements.map(({ movement, goal, metrics }) => (
-                  <tr key={movement.id}>
-                    <td className="table-date">{formatDate(movement.date, 'dd MMM yy')}</td>
-                    <td>
-                      <span className="savings-movement-goal">
-                        <span
-                          className="savings-movement-dot"
-                          style={{ backgroundColor: goal?.color ?? 'var(--gold)' }}
-                        />
-                        <span className="table-primary">{goal?.name ?? 'Meta removida'}</span>
-                      </span>
-                    </td>
-                    <td>
-                      <Badge tone={movement.type === 'aporte' ? 'positive' : 'warning'} dot>
-                        {movement.type === 'aporte' ? 'Aporte' : 'Resgate'}
-                      </Badge>
-                    </td>
-                    <td className="savings-movement-notes">
-                      {movement.notes || <span className="muted">—</span>}
-                    </td>
-                    <td
-                      className={`align-right table-number table-strong ${
+          <>
+            <div className="table-wrap savings-movements-table-wrap">
+              <table className="data-table savings-movements-table">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Meta</th>
+                    <th>Tipo</th>
+                    <th>Observação</th>
+                    <th className="align-right">Valor</th>
+                    <th className="align-right">Saldo da meta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recentMovements.map(({ movement, goal, metrics }) => (
+                    <tr key={movement.id}>
+                      <td className="table-date">{formatDate(movement.date, 'dd MMM yy')}</td>
+                      <td>
+                        <span className="savings-movement-goal">
+                          <span
+                            className="savings-movement-dot"
+                            style={{ backgroundColor: goal?.color ?? 'var(--gold)' }}
+                          />
+                          <span className="table-primary">{goal?.name ?? 'Meta removida'}</span>
+                        </span>
+                      </td>
+                      <td>
+                        <Badge tone={movement.type === 'aporte' ? 'positive' : 'warning'} dot>
+                          {movement.type === 'aporte' ? 'Aporte' : 'Resgate'}
+                        </Badge>
+                      </td>
+                      <td className="savings-movement-notes">
+                        {movement.notes || <span className="muted">—</span>}
+                      </td>
+                      <td
+                        className={`align-right table-number table-strong ${
+                          movement.type === 'aporte' ? 'positive' : 'negative'
+                        }`}
+                      >
+                        {movement.type === 'aporte' ? '+' : '−'} {formatCurrency(movement.amount)}
+                      </td>
+                      <td className="align-right table-number">
+                        {metrics ? formatCurrency(metrics.saved) : <span className="muted">—</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <ul className="savings-mobile-movements">
+              {recentMovements.map(({ movement, goal, metrics }) => (
+                <li className="savings-mobile-movement" key={movement.id}>
+                  <div className="savings-mobile-movement-head">
+                    <span className="savings-movement-goal">
+                      <span
+                        className="savings-movement-dot"
+                        style={{ backgroundColor: goal?.color ?? 'var(--gold)' }}
+                      />
+                      <strong>{goal?.name ?? 'Meta removida'}</strong>
+                    </span>
+                    <span
+                      className={`savings-mobile-amount ${
                         movement.type === 'aporte' ? 'positive' : 'negative'
                       }`}
                     >
                       {movement.type === 'aporte' ? '+' : '−'} {formatCurrency(movement.amount)}
-                    </td>
-                    <td className="align-right table-number">
-                      {metrics ? formatCurrency(metrics.saved) : <span className="muted">—</span>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </span>
+                  </div>
+                  <div className="savings-mobile-movement-foot">
+                    <span className="savings-mobile-date">
+                      {formatDate(movement.date, 'dd MMM yy')}
+                    </span>
+                    <Badge tone={movement.type === 'aporte' ? 'positive' : 'warning'} dot>
+                      {movement.type === 'aporte' ? 'Aporte' : 'Resgate'}
+                    </Badge>
+                    <span className="savings-mobile-balance">
+                      Saldo {metrics ? formatCurrency(metrics.saved) : '—'}
+                    </span>
+                  </div>
+                  {movement.notes ? (
+                    <p className="savings-mobile-notes">{movement.notes}</p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <div className="panel-empty">
             <TrendingUp size={22} />

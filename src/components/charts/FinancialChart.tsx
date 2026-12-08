@@ -266,7 +266,7 @@ export function FinancialChart({
     return (
       <div className="cartesian-wrap">
         {showLegend && legendItems.length > 1 ? <ChartLegend items={legendItems} /> : null}
-        <div style={{ height }}>
+        <div className="chart-canvas" style={{ height }}>
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
               data={data}
@@ -313,7 +313,7 @@ export function FinancialChart({
   return (
     <div className="cartesian-wrap">
       {showLegend && legendItems.length > 0 ? <ChartLegend items={legendItems} /> : null}
-      <div style={{ height }}>
+      <div className="chart-canvas" style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 8, right: 6, bottom: 0, left: 0 }}>
             <defs>

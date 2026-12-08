@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { MobileNav } from './components/layout/MobileNav'
 import { Sidebar } from './components/layout/Sidebar'
 import { Topbar } from './components/layout/Topbar'
 import { CustomizeDrawer } from './components/charts/CustomizeDrawer'
@@ -111,6 +112,8 @@ function AppShell({ theme, onSetTheme }: AppShellProps) {
           ) : null}
         </main>
       </div>
+
+      <MobileNav activePage={activePage} onNavigate={navigate} />
 
       <TransactionModal
         open={transactionModal.open}

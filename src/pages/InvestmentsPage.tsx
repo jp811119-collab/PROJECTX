@@ -209,6 +209,80 @@ export function InvestmentsPage({ onCustomize }: InvestmentsPageProps) {
   const initialClass: InvestmentClass =
     classFilter !== 'all' ? classFilter : 'renda-fixa'
 
+  const buildInvestmentActions = (investment: Investment) => [
+    {
+      label: 'Registrar aporte',
+      icon: <ArrowDownToLine size={14} />,
+      onClick: () => openMovement(investment.id, 'aporte'),
+    },
+    {
+      label: 'Registrar resgate',
+      icon: <ArrowUpFromLine size={14} />,
+      onClick: () => openMovement(investment.id, 'resgate'),
+    },
+    {
+      label: 'Registrar provento',
+      icon: <Coins size={14} />,
+      onClick: () => openMovement(investment.id, 'provento'),
+    },
+    {
+      label: 'Editar posição',
+      icon: <Pencil size={14} />,
+      onClick: () => openEditInvestment(investment),
+      divider: true,
+    },
+    {
+      label: 'Excluir posição',
+      icon: <Trash2 size={14} />,
+      tone: 'danger' as const,
+      onClick: () => setDeleteTarget(investment),
+    },
+  ]
+
+  const renderAssetDetail = (investment: Investment) => (
+    <>
+      {investment.class === 'renda-fixa' ||
+      investment.class === 'lca' ||
+      investment.class === 'lci' ? (
+        <>
+          {investment.institution} ·{' '}
+          {investment.indexer === 'cdi'
+            ? `${investment.rate}% do CDI`
+            : investment.indexer === 'prefixado'
+              ? `${investment.rate}% a.a.`
+              : investment.indexer === 'ipca'
+                ? `IPCA + ${investment.rate}%`
+                : `Selic + ${investment.rate}%`}
+          {investment.maturityDate
+            ? ` · venc. ${formatDate(investment.maturityDate, 'MMM yy')}`
+            : ''}
+        </>
+      ) : investment.class === 'fiis' ? (
+        <>
+          {investment.segment} · {formatQuantity(investment.quantity ?? 0)} cotas · DY{' '}
+          {formatPercent(
+            investment.currentPrice
+              ? ((investment.lastYield ?? 0) / investment.currentPrice) * 100
+              : 0,
+            2,
+          )}
+          /mês
+        </>
+      ) : investment.class === 'acoes' ? (
+        <>
+          {investment.sector} · {formatQuantity(investment.quantity ?? 0)} ações · PM{' '}
+          {formatCurrency(investment.averagePrice ?? 0)}
+        </>
+      ) : (
+        <>
+          {investment.custody === 'wallet' ? 'Carteira própria' : 'Exchange'} ·{' '}
+          {formatQuantity(investment.quantity ?? 0)} {investment.ticker} ·{' '}
+          {formatCurrency(investment.currentPriceUsd ?? 0, 'USD')}
+        </>
+      )}
+    </>
+  )
+
   return (
     <div className="page investments-page">
       <PageHeader
@@ -424,8 +498,9 @@ export function InvestmentsPage({ onCustomize }: InvestmentsPageProps) {
         </div>
 
         {filteredInvestments.length ? (
-          <div className="table-wrap">
-            <table className="data-table investments-table">
+          <>
+            <div className="table-wrap">
+              <table className="data-table investments-table">
               <thead>
                 <tr>
                   <th>Ativo</th>
@@ -454,10 +529,6 @@ export function InvestmentsPage({ onCustomize }: InvestmentsPageProps) {
                     isCrypto && tableCurrency === 'USD' ? metrics.currentUsd : metrics.current
                   const profitDisplay =
                     isCrypto && tableCurrency === 'USD' ? metrics.profitUsd : metrics.profit
-                  const fiiYieldMonthly =
-                    investment.class === 'fiis' && investment.currentPrice
-                      ? ((investment.lastYield ?? 0) / investment.currentPrice) * 100
-                      : 0
                   const assetProventos12m = proventos12mByInvestment.get(investment.id) ?? 0
                   const dividendYield =
                     (investment.class === 'acoes' || investment.class === 'fiis') &&
@@ -484,39 +555,7 @@ export function InvestmentsPage({ onCustomize }: InvestmentsPageProps) {
                               <span className="asset-ticker">{investment.ticker}</span>
                             </div>
                             <span className="asset-detail">
-                              {investment.class === 'renda-fixa' ||
-                              investment.class === 'lca' ||
-                              investment.class === 'lci' ? (
-                                <>
-                                  {investment.institution} ·{' '}
-                                  {investment.indexer === 'cdi'
-                                    ? `${investment.rate}% do CDI`
-                                    : investment.indexer === 'prefixado'
-                                      ? `${investment.rate}% a.a.`
-                                      : investment.indexer === 'ipca'
-                                        ? `IPCA + ${investment.rate}%`
-                                        : `Selic + ${investment.rate}%`}
-                                  {investment.maturityDate
-                                    ? ` · venc. ${formatDate(investment.maturityDate, 'MMM yy')}`
-                                    : ''}
-                                </>
-                              ) : investment.class === 'fiis' ? (
-                                <>
-                                  {investment.segment} · {formatQuantity(investment.quantity ?? 0)} cotas · DY{' '}
-                                  {formatPercent(fiiYieldMonthly, 2)}/mês
-                                </>
-                              ) : investment.class === 'acoes' ? (
-                                <>
-                                  {investment.sector} · {formatQuantity(investment.quantity ?? 0)} ações · PM{' '}
-                                  {formatCurrency(investment.averagePrice ?? 0)}
-                                </>
-                              ) : (
-                                <>
-                                  {investment.custody === 'wallet' ? 'Carteira própria' : 'Exchange'} ·{' '}
-                                  {formatQuantity(investment.quantity ?? 0)} {investment.ticker} ·{' '}
-                                  {formatCurrency(investment.currentPriceUsd ?? 0, 'USD')}
-                                </>
-                              )}
+                              {renderAssetDetail(investment)}
                             </span>
                           </div>
                         </div>
@@ -549,37 +588,7 @@ export function InvestmentsPage({ onCustomize }: InvestmentsPageProps) {
                         {proventos > 0 ? formatCurrency(proventos) : <span className="muted">—</span>}
                       </td>
                       <td className="align-right">
-                        <ActionMenu
-                          items={[
-                            {
-                              label: 'Registrar aporte',
-                              icon: <ArrowDownToLine size={14} />,
-                              onClick: () => openMovement(investment.id, 'aporte'),
-                            },
-                            {
-                              label: 'Registrar resgate',
-                              icon: <ArrowUpFromLine size={14} />,
-                              onClick: () => openMovement(investment.id, 'resgate'),
-                            },
-                            {
-                              label: 'Registrar provento',
-                              icon: <Coins size={14} />,
-                              onClick: () => openMovement(investment.id, 'provento'),
-                            },
-                            {
-                              label: 'Editar posição',
-                              icon: <Pencil size={14} />,
-                              onClick: () => openEditInvestment(investment),
-                              divider: true,
-                            },
-                            {
-                              label: 'Excluir posição',
-                              icon: <Trash2 size={14} />,
-                              tone: 'danger',
-                              onClick: () => setDeleteTarget(investment),
-                            },
-                          ]}
-                        />
+                        <ActionMenu items={buildInvestmentActions(investment)} />
                       </td>
                     </tr>
                   )
@@ -587,6 +596,89 @@ export function InvestmentsPage({ onCustomize }: InvestmentsPageProps) {
               </tbody>
             </table>
           </div>
+
+          <ul className="inv-mobile-list">
+            {filteredInvestments.map((investment) => {
+              const metrics =
+                investmentMetrics.get(investment.id) ??
+                getInvestmentMetrics(investment, usdRate)
+              const classMeta = getInvestmentClass(investment.class)
+              const Icon = CLASS_ICONS[investment.class]
+              const proventos = proventosByInvestment.get(investment.id) ?? 0
+              const isCrypto = investment.class === 'cripto'
+              const investedDisplay =
+                isCrypto && tableCurrency === 'USD' ? metrics.investedUsd : metrics.invested
+              const currentDisplay =
+                isCrypto && tableCurrency === 'USD' ? metrics.currentUsd : metrics.current
+              const profitDisplay =
+                isCrypto && tableCurrency === 'USD' ? metrics.profitUsd : metrics.profit
+              const assetProventos12m = proventos12mByInvestment.get(investment.id) ?? 0
+              const dividendYield =
+                (investment.class === 'acoes' || investment.class === 'fiis') &&
+                metrics.current > 0 &&
+                assetProventos12m > 0
+                  ? (assetProventos12m / metrics.current) * 100
+                  : null
+              return (
+                <li className="inv-mobile-item" key={investment.id}>
+                  <div className="inv-mobile-head">
+                    <span
+                      className="asset-icon"
+                      style={{
+                        color: classMeta.color,
+                        backgroundColor: `color-mix(in srgb, ${classMeta.color} 12%, transparent)`,
+                      }}
+                    >
+                      <Icon size={17} />
+                    </span>
+                    <div className="asset-cell-copy">
+                      <div className="asset-name-line">
+                        <strong>{investment.name}</strong>
+                        <span className="asset-ticker">{investment.ticker}</span>
+                      </div>
+                      <span className="asset-detail">{renderAssetDetail(investment)}</span>
+                    </div>
+                    <span className="inv-mobile-menu">
+                      <ActionMenu items={buildInvestmentActions(investment)} />
+                    </span>
+                  </div>
+                  <div className="inv-mobile-values">
+                    <div className="inv-mobile-value">
+                      <span>Valor atual</span>
+                      <strong>{formatCurrency(currentDisplay, tableCurrency)}</strong>
+                    </div>
+                    <div className="inv-mobile-value">
+                      <span>Resultado</span>
+                      <strong className={profitDisplay >= 0 ? 'positive' : 'negative'}>
+                        {formatCurrency(profitDisplay, tableCurrency)}
+                      </strong>
+                    </div>
+                    <div className="inv-mobile-value">
+                      <span>Aporte</span>
+                      <strong>{formatCurrency(investedDisplay, tableCurrency)}</strong>
+                    </div>
+                  </div>
+                  <div className="inv-mobile-foot">
+                    <ClassBadge label={classMeta.shortLabel} color={classMeta.color} />
+                    <span className={metrics.profitPct >= 0 ? 'positive' : 'negative'}>
+                      {formatPercent(metrics.profitPct, 1, true)}
+                    </span>
+                    {dividendYield !== null ? (
+                      <span className="inv-mobile-proventos">
+                        DY 12m {formatPercent(dividendYield, 1)}
+                      </span>
+                    ) : null}
+                    {proventos > 0 ? (
+                      <span className="inv-mobile-proventos">
+                        Proventos {formatCurrency(proventos)}
+                      </span>
+                    ) : null}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+          </>
         ) : (
           <EmptyState
             title={

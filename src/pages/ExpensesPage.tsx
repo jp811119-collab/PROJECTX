@@ -264,6 +264,29 @@ export function ExpensesPage({
   const overBudgetCount = budgetSummary.overCount
   const topCategory = categoryBreakdown[0]
 
+  const buildTransactionActions = (transaction: Transaction) => [
+    {
+      label: 'Editar',
+      icon: <Pencil size={14} />,
+      onClick: () => onEditTransaction(transaction),
+    },
+    {
+      label: 'Duplicar',
+      icon: <ReceiptText size={14} />,
+      onClick: () => {
+        dispatch({ type: 'DUPLICATE_TRANSACTION', id: transaction.id })
+        notify('Lançamento duplicado como pendente.')
+      },
+    },
+    {
+      label: 'Excluir',
+      icon: <ReceiptText size={14} />,
+      tone: 'danger' as const,
+      divider: true,
+      onClick: () => setDeleteTarget(transaction),
+    },
+  ]
+
   return (
     <div className="page expenses-page">
       <PageHeader
@@ -970,6 +993,43 @@ export function ExpensesPage({
                 </tbody>
               </table>
             </div>
+
+            <ul className="installments-mobile-list">
+              {futureInstallments.slice(0, 10).map((transaction) => (
+                <li className="installment-mobile-item" key={transaction.id}>
+                  <div className="installment-mobile-head">
+                    <div className="installment-mobile-copy">
+                      <strong>{transaction.description}</strong>
+                      <span>
+                        {transaction.category} · {transaction.card ?? 'Sem cartão'}
+                      </span>
+                    </div>
+                    <span className="installment-mobile-amount">
+                      {formatCurrency(transaction.amount)}
+                    </span>
+                  </div>
+                  <div className="installment-mobile-foot">
+                    <span>
+                      Parcela {transaction.installmentNumber}/{transaction.installmentTotal}
+                    </span>
+                    <span>Vence {formatDateShort(transaction.date)}</span>
+                    <button
+                      type="button"
+                      className="table-edit-button"
+                      onClick={() => onEditTransaction(transaction)}
+                      aria-label={`Editar ${transaction.description}`}
+                    >
+                      <Pencil size={14} />
+                    </button>
+                  </div>
+                </li>
+              ))}
+              {!futureInstallments.length ? (
+                <li className="installment-mobile-empty">
+                  Nenhuma parcela futura registrada.
+                </li>
+              ) : null}
+            </ul>
           </article>
         </div>
       ) : null}
@@ -1131,30 +1191,7 @@ export function ExpensesPage({
                         {formatCurrency(transaction.amount)}
                       </td>
                       <td className="align-right">
-                        <ActionMenu
-                          items={[
-                            {
-                              label: 'Editar',
-                              icon: <Pencil size={14} />,
-                              onClick: () => onEditTransaction(transaction),
-                            },
-                            {
-                              label: 'Duplicar',
-                              icon: <ReceiptText size={14} />,
-                              onClick: () => {
-                                dispatch({ type: 'DUPLICATE_TRANSACTION', id: transaction.id })
-                                notify('Lançamento duplicado como pendente.')
-                              },
-                            },
-                            {
-                              label: 'Excluir',
-                              icon: <ReceiptText size={14} />,
-                              tone: 'danger',
-                              divider: true,
-                              onClick: () => setDeleteTarget(transaction),
-                            },
-                          ]}
-                        />
+                        <ActionMenu items={buildTransactionActions(transaction)} />
                       </td>
                     </tr>
                   )
@@ -1172,6 +1209,57 @@ export function ExpensesPage({
               </div>
             ) : null}
           </div>
+
+          <ul className="tx-mobile-list">
+            {visibleTransactions.map((transaction) => {
+              const category = getCategoryMeta(transaction.category, transaction.type)
+              const method = getPaymentMethod(transaction.paymentMethod)
+              return (
+                <li className="tx-mobile-item" key={transaction.id}>
+                  <div className="tx-mobile-head">
+                    <span
+                      className={`transaction-dot ${
+                        transaction.type === 'receita'
+                          ? 'transaction-dot-income'
+                          : 'transaction-dot-expense'
+                      }`}
+                    />
+                    <div className="tx-mobile-copy">
+                      <strong>{transaction.description}</strong>
+                      <span>
+                        {transaction.subcategory || 'Sem subcategoria'}
+                        {transaction.installmentNumber
+                          ? ` · parcela ${transaction.installmentNumber}/${transaction.installmentTotal}`
+                          : transaction.recurrence === 'fixo'
+                            ? ' · recorrente'
+                            : ''}
+                      </span>
+                    </div>
+                    <span
+                      className={`tx-mobile-amount ${
+                        transaction.type === 'receita' ? 'positive' : 'negative'
+                      }`}
+                    >
+                      {transaction.type === 'receita' ? '+' : '−'}{' '}
+                      {formatCurrency(transaction.amount)}
+                    </span>
+                  </div>
+                  <div className="tx-mobile-meta">
+                    <span className="tx-mobile-date">{formatDateShort(transaction.date)}</span>
+                    <span className="table-category">
+                      <span style={{ backgroundColor: category.color }} />
+                      {transaction.category}
+                    </span>
+                    <span>{method.short}</span>
+                    <StatusBadge status={transaction.status} />
+                    <span className="tx-mobile-actions">
+                      <ActionMenu items={buildTransactionActions(transaction)} />
+                    </span>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
 
           <footer className="table-footer">
             <span>

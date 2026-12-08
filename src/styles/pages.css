@@ -4139,6 +4139,8 @@
 @media (max-width: 1024px) {
   .auth-shell {
     grid-template-columns: minmax(0, 1fr);
+    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   .auth-showcase {
@@ -4147,7 +4149,9 @@
 
   .auth-main {
     min-height: 100vh;
-    padding: 28px 22px;
+    min-height: 100dvh;
+    padding: calc(28px + env(safe-area-inset-top)) calc(22px + env(safe-area-inset-right))
+      calc(28px + env(safe-area-inset-bottom)) calc(22px + env(safe-area-inset-left));
   }
 
   .currency-featured-grid {
@@ -4272,5 +4276,433 @@
 @media (max-width: 560px) {
   .kpi-grid-savings {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------- Mobile lists (transactions, savings & currencies) ---------------- */
+
+.savings-mobile-movements {
+  display: none;
+}
+
+.tx-mobile-list {
+  display: none;
+}
+
+.inv-mobile-list {
+  display: none;
+}
+
+.installments-mobile-list {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .transactions-table {
+    display: none;
+  }
+
+  .tx-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0 12px 12px;
+    list-style: none;
+  }
+
+  .tx-mobile-item {
+    padding: 10px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  }
+
+  .tx-mobile-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .tx-mobile-head .transaction-dot {
+    margin-top: 6px;
+  }
+
+  .tx-mobile-copy {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .tx-mobile-copy strong {
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tx-mobile-copy span {
+    overflow: hidden;
+    font-size: 10px;
+    color: var(--text-tertiary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tx-mobile-amount {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .tx-mobile-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+    font-size: 9.5px;
+    color: var(--text-tertiary);
+  }
+
+  .tx-mobile-date {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .tx-mobile-meta .table-category {
+    font-size: 9.5px;
+  }
+
+  .tx-mobile-actions {
+    display: inline-flex;
+    margin-left: auto;
+  }
+
+  .tx-mobile-actions .action-trigger {
+    width: 36px;
+    height: 36px;
+  }
+
+  .transactions-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    padding: 12px 12px 10px;
+  }
+
+  .transactions-toolbar .search-field {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .transactions-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .transactions-filters .select-wrap,
+  .transactions-filters .select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .transactions-filters > .btn {
+    grid-column: span 2;
+  }
+
+  .transactions-summary {
+    gap: 6px 12px;
+    padding: 9px 12px;
+  }
+
+  .section-tabs {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .investments-table {
+    display: none;
+  }
+
+  .inv-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0 12px 12px;
+    list-style: none;
+  }
+
+  .inv-mobile-item {
+    padding: 10px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  }
+
+  .inv-mobile-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .inv-mobile-head .asset-cell-copy {
+    flex: 1;
+  }
+
+  .inv-mobile-head .asset-name-line strong {
+    max-width: 100%;
+    font-size: 12px;
+  }
+
+  .inv-mobile-head .asset-detail {
+    max-width: none;
+    font-size: 9.5px;
+  }
+
+  .inv-mobile-menu {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .inv-mobile-menu .action-trigger {
+    width: 36px;
+    height: 36px;
+  }
+
+  .inv-mobile-values {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .inv-mobile-value {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .inv-mobile-value span {
+    font-size: 8.5px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .inv-mobile-value strong {
+    overflow: hidden;
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .inv-mobile-foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 9px;
+    font-size: 10px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .inv-mobile-proventos {
+    color: var(--text-tertiary);
+    font-weight: 550;
+  }
+
+  .upcoming-installments-table .table-wrap {
+    display: none;
+  }
+
+  .installments-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 0;
+    padding: 0 12px 12px;
+    list-style: none;
+  }
+
+  .installment-mobile-item {
+    padding: 9px 11px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--surface-2) 50%, transparent);
+  }
+
+  .installment-mobile-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .installment-mobile-copy {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .installment-mobile-copy strong {
+    overflow: hidden;
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--text);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .installment-mobile-copy span {
+    overflow: hidden;
+    font-size: 9.5px;
+    color: var(--text-tertiary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .installment-mobile-amount {
+    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .installment-mobile-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 7px;
+    font-size: 9.5px;
+    color: var(--text-muted);
+  }
+
+  .installment-mobile-foot .table-edit-button {
+    width: 34px;
+    height: 34px;
+    margin-left: auto;
+  }
+
+  .installment-mobile-empty {
+    padding: 22px 12px;
+    font-size: 10.5px;
+    color: var(--text-tertiary);
+    text-align: center;
+  }
+
+  .savings-movements-table-wrap {
+    display: none;
+  }
+
+  /* The watchlist already lists every currency on phones. */
+  .currency-table-panel {
+    display: none;
+  }
+
+  /* Let the period picker drop to its own line instead of clipping "90 dias". */
+  .currency-history .panel-header {
+    flex-wrap: wrap;
+  }
+
+  .currency-history .panel-header .segmented {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  /* Keep the detailed exchange history readable on phones. */
+  .currency-history .chart-canvas {
+    height: 300px !important;
+  }
+
+  .savings-mobile-movements {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0 14px 14px;
+    list-style: none;
+  }
+
+  .savings-mobile-movement {
+    padding: 10px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+  }
+
+  .savings-mobile-movement-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .savings-mobile-movement-head .savings-movement-goal {
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--text);
+  }
+
+  .savings-mobile-movement-head .savings-movement-goal strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .savings-mobile-amount {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .savings-mobile-movement-foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+
+  .savings-mobile-date {
+    font-size: 10px;
+    color: var(--text-tertiary);
+  }
+
+  .savings-mobile-balance {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .savings-mobile-notes {
+    margin-top: 6px;
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--text-tertiary);
   }
 }

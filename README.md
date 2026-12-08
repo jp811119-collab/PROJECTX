@@ -27,6 +27,10 @@ npm run preview
 - **Gráficos personalizáveis** por seção: ativar/desativar widgets, alternar entre barra, linha, área, rosca e tabela, escolher período e empilhar barras.
 - **Backup e dados**: exportação/importação JSON, exportação/importação CSV, restauração dos dados de exemplo e limpeza total.
 - **Tema claro/escuro** persistido, layout responsivo e dados de demonstração relativos à data atual.
+- **Contas locais** com cadastro/login, senha protegida por PBKDF2 e dados isolados por usuário no navegador.
+- **Câmbio ao vivo** com AwesomeAPI, fallback, cache, conversor, radar de moedas e histórico.
+- **Versão mobile** com navegação inferior, bottom sheets, listas no lugar de tabelas e safe areas do iOS.
+- **PWA instalável** com manifesto, ícones e app shell offline (service worker).
 
 ## Stack
 
@@ -40,11 +44,20 @@ npm run preview
 
 Tudo fica no `localStorage` do navegador:
 
-- `aurum.finance.v1` — lançamentos, orçamentos, carteira, movimentações, histórico e preferências
+- `aurum.users.v1` — contas locais (nome, e-mail e hash da senha)
+- `aurum.session.v1` — sessão ativa
+- `aurum.finance.v1:<userId>` — lançamentos, orçamentos, carteira, movimentações, histórico e preferências de cada usuário
+- `aurum.widgets.v1:<userId>` — configuração dos gráficos por usuário
 - `aurum.theme.v1` — tema selecionado
-- `aurum.widgets.v1` — configuração dos gráficos por seção
+- `aurum.rates.v1` e `aurum.rates.history.v1` — cache das cotações de câmbio
 
 Nenhum dado financeiro é enviado a servidores. Use a área de backup em **Configurações** para guardar uma cópia.
+
+## Mobile e instalação (PWA)
+
+Em telas de até 900px o app passa a usar uma **barra de navegação inferior** com cinco seções e atalho para Configurações no perfil. Modais viram **bottom sheets**, tabelas densas dão lugar a cartões e o layout respeita `safe-area-inset` em iPhones. Os campos usam 16px para evitar o zoom automático do iOS.
+
+O build gera um service worker com o app shell completo, permitindo abrir o app **offline** depois da primeira visita. Em navegadores compatíveis, use **Instalar app / Adicionar à tela de início** para abrir em tela cheia. A instalação exige HTTPS (ou `localhost`); `npm run preview` serve a versão de produção.
 
 ## Estrutura
 
