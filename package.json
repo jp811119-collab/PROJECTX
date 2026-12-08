@@ -1,0 +1,30 @@
+{
+  "name": "aurum-wealth",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Aurum — Gestão financeira pessoal e carteira de investimentos",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.85.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@rollup/wasm-node": "^4.69.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "rollup": "npm:@rollup/wasm-node@^4.69.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12"
+  }
+}
